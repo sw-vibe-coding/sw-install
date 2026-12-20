@@ -5,6 +5,7 @@
 
 mod detect;
 mod extract;
+mod metadata;
 mod source;
 
 use std::path::PathBuf;
@@ -51,6 +52,10 @@ impl<'a> Validator<'a> {
     pub fn validate(&self) -> Result<ValidationResult> {
         self.output.info("[1/4] Validating project path...");
         self.validate_path()?;
+        if let Some(result) = metadata::validate_from_metadata(self)? {
+            self.output.success("Validation complete");
+            return Ok(result);
+        }
         self.output.info("[2/4] Detecting project structure...");
         let project_type = detect::detect_project_type(self)?;
         let build_dir = project_type.build_dir(&self.config.project_path);
@@ -68,7 +73,7 @@ impl<'a> Validator<'a> {
         })
     }
 
-    fn apply_bin_filter(&self, names: Vec<String>) -> Result<Vec<String>> {
+    pub(crate) fn apply_bin_filter(&self, names: Vec<String>) -> Result<Vec<String>> {
         if self.config.bin_filter.is_empty() {
             return Ok(names);
         }

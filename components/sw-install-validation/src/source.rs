@@ -15,13 +15,18 @@ pub(crate) fn validate_source_binaries(
     let mut results = Vec::new();
     for name in binary_names {
         let (source_path, source_root) = get_source_paths(validator, name, project_type);
-        if !source_path.exists() {
-            return Err(InstallError::BinaryNotFound(source_path.to_path_buf()));
-        }
-        check_freshness(&source_path, &source_root)?;
+        validate_binary_path(&source_path, &source_root)?;
         results.push((name.clone(), source_path));
     }
     Ok(results)
+}
+
+pub(crate) fn validate_binary_path(source_path: &Path, source_root: &Path) -> Result<()> {
+    if !source_path.exists() {
+        return Err(InstallError::BinaryNotFound(source_path.to_path_buf()));
+    }
+    check_freshness(source_path, source_root)?;
+    Ok(())
 }
 
 fn get_source_paths(

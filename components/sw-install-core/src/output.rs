@@ -25,16 +25,16 @@ impl NormalOutput {
     pub fn info(&self, message: &str) {
         match self.mode {
             OutputMode::Normal => {}
-            OutputMode::Verbose => println!("{}", message),
-            OutputMode::DryRun { verbose: true } => println!("Would: {}", message),
+            OutputMode::Verbose => println!("{message}"),
+            OutputMode::DryRun { verbose: true } => println!("Would: {message}"),
             OutputMode::DryRun { verbose: false } => {}
         }
     }
 
     pub fn success(&self, message: &str) {
         match self.mode {
-            OutputMode::Normal | OutputMode::Verbose => println!("{}", message),
-            OutputMode::DryRun { .. } => println!("Would: {}", message),
+            OutputMode::Normal | OutputMode::Verbose => println!("{message}"),
+            OutputMode::DryRun { .. } => println!("Would: {message}"),
         }
     }
 }

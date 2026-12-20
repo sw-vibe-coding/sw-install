@@ -16,6 +16,7 @@ A command-line tool for installing softwarewrighter Rust binaries to your local 
 - Uninstall installed binaries
 - Dry-run mode to preview actions
 - Verbose output for detailed step-by-step information
+- Select one or more workspace binaries with repeated `--bin` options
 - **Project type detection**:
   - Simple projects (standard Cargo)
   - Workspace projects (auto-detect binaries)
@@ -72,6 +73,13 @@ Install with a different name:
 
 ```bash
 sw-install -p ~/projects/ask --rename ask-dev
+```
+
+Install selected workspace binaries:
+
+```bash
+sw-install -p ~/projects/workspace --bin ask
+sw-install -p ~/projects/workspace --bin ask --bin ask-server
 ```
 
 ### List Installed Binaries
@@ -147,6 +155,7 @@ sw-install --version
 ```
 Options:
   -p, --project <PATH>          Path to the Cargo project (for installation)
+      --bin <NAME>              Binary target to install (repeatable)
   -r, --rename <NAME>           Rename the binary during installation
       --type <TYPE>             Build type to install (release or debug) [default: release]
   -u, --uninstall <NAME>        Uninstall the named binary

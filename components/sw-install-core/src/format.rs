@@ -7,7 +7,7 @@ use std::time::SystemTime;
 pub fn format_time_ago(now: SystemTime, then: SystemTime) -> String {
     let secs = now.duration_since(then).map(|d| d.as_secs()).unwrap_or(0);
     let p = |n: u64| if n == 1 { "" } else { "s" };
-    if secs < 60 { return format!("{} seconds ago", secs); }
+    if secs < 60 { return format!("{secs} seconds ago"); }
     let mins = secs / 60;
     if mins < 60 { return format!("{} minute{} ago", mins, p(mins)); }
     let hours = mins / 60;
