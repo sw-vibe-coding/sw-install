@@ -3,6 +3,7 @@
 
 use std::path::PathBuf;
 use std::process;
+use sw_install_check::{Checker, GitHubApi};
 use sw_install_core::{InstallError, NormalOutput};
 use sw_install_installer::Uninstaller;
 use sw_install_list::{Lister, SortOrder};
@@ -31,6 +32,11 @@ pub fn run_list(
         }
     };
     Lister::new(test_dir, sort_order, &output).list()?;
+    Ok(())
+}
+
+pub fn run_check(verbose: bool, test_dir: Option<PathBuf>) -> Result<(), InstallError> {
+    Checker::new(test_dir, verbose, &GitHubApi).run()?;
     Ok(())
 }
 

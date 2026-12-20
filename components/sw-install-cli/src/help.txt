@@ -15,7 +15,10 @@ USAGE MODES:
   3. List installed binaries:
      sw-install --list
 
-  4. Uninstall a binary:
+  4. Check installed binaries for missing updates:
+     sw-install --check [-v]
+
+  5. Uninstall a binary:
      sw-install -u <binary-name> [OPTIONS]
 
 EXAMPLES:
@@ -61,6 +64,10 @@ EXAMPLES:
     sw-install --list --sort newest   # Show newest first
     sw-install --list --sort oldest   # Show oldest first
 
+  Check for missing updates:
+    sw-install --check        # Show binaries that may need an update
+    sw-install --check -v     # Also show up-to-date and unknown binaries
+
   Uninstall a binary:
     sw-install -u ask
 
@@ -87,6 +94,23 @@ BUILD SUPPORT:
   Use --build (-b) to run 'cargo build' before installing. Combines with
   --type to select release (default) or debug builds.
 
+UPDATE CHECK:
+  --check (-c) runs '<binary> --version' on each installed binary (5s
+  timeout) and reads its Repository, Commit and Timestamp lines. For GitHub
+  repositories it fetches the latest commit on the default branch, using
+  'gh api' (handles auth and private repos) or, failing that, curl with
+  GITHUB_TOKEN or GH_TOKEN if set. Each repository is fetched once.
+
+  Statuses:
+    OK        Built from the latest commit, or built after its commit date
+    UPDATE    Built before the latest commit date: rebuild and reinstall
+    SHA-DIFF  Built after the latest commit date but from a different commit
+              (checkout not pulled, or local unpushed commits)
+    UNKNOWN   No build info in --version, not on GitHub, or lookup failed
+
+  UPDATE and SHA-DIFF are always shown, with build and commit dates and
+  SHAs. OK and UNKNOWN are shown with --verbose. A summary line follows.
+
 AI CODING AGENT INSTRUCTIONS:
   This tool is designed for automated binary installation in development
   workflows. Key features for automation:
@@ -105,24 +129,29 @@ AI CODING AGENT INSTRUCTIONS:
      - Use --verbose for detailed output
      - Sort options: --sort name (default), --sort newest, --sort oldest
 
-  3. UNINSTALLATION WORKFLOW:
+  3. CHECKING FOR UPDATES:
+     - Run: sw-install --check
+     - Lines starting UPDATE or SHA-DIFF name binaries to rebuild
+     - Use --verbose to see why a binary is UNKNOWN
+
+  4. UNINSTALLATION WORKFLOW:
      - Run: sw-install -u binary-name
      - Preview first: sw-install -u binary-name --dry-run -v
      - Exit code 0 = success, non-zero = error
 
-  4. FIRST-TIME SETUP:
+  5. FIRST-TIME SETUP:
      - Run: sw-install --setup-install-dir
      - Creates installation directory
      - Configures PATH in shell config
      - User must reload shell after setup
 
-  5. ERROR HANDLING:
+  6. ERROR HANDLING:
      - Exit code 0 = success
      - Non-zero exit code = error occurred
      - All errors include actionable suggestions
      - Check stderr for error messages
 
-  6. BEST PRACTICES:
+  7. BEST PRACTICES:
      - Use --dry-run (-n) to preview actions before execution
      - Use --verbose (-v) to see detailed step-by-step output
      - Combine flags: -nvp for verbose dry-run installation

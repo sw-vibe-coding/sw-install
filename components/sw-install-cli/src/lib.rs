@@ -3,6 +3,7 @@
 
 //! Re-exports for integration tests.
 
+pub use sw_install_check::{CheckEntry, Checker, GitHubApi, Status, Summary};
 pub use sw_install_core::{InstallConfig, InstallError, NormalOutput, format_time_ago};
 pub use sw_install_installer::{Installer, Uninstaller};
 pub use sw_install_list::{Lister, SortOrder};

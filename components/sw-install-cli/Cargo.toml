@@ -21,6 +21,7 @@ sw-install-validation = { path = "../sw-install-validation" }
 sw-install-installer = { path = "../sw-install-installer" }
 sw-install-manage = { path = "../sw-install-manage" }
 sw-install-list = { path = "../sw-install-list" }
+sw-install-check = { path = "../sw-install-check" }
 clap = { version = "4.5", features = ["derive"] }
 
 [dev-dependencies]

@@ -33,6 +33,14 @@ cd "$REPO_ROOT/components/sw-install-list"
 echo "Building sw-install-list..."
 cargo build --release
 
+cd "$REPO_ROOT/components/sw-install-buildinfo"
+echo "Building sw-install-buildinfo..."
+cargo build --release
+
+cd "$REPO_ROOT/components/sw-install-check"
+echo "Building sw-install-check..."
+cargo build --release
+
 cd "$REPO_ROOT/components/sw-install-cli"
 echo "Building sw-install-cli..."
 cargo build --release

@@ -44,7 +44,9 @@ struct Args {
         requires = "list"
     )]
     sort: String,
-    #[arg(long, conflicts_with_all = ["project", "uninstall", "list"])]
+    #[arg(short = 'c', long, conflicts_with_all = ["project", "uninstall", "list"])]
+    check: bool,
+    #[arg(long, conflicts_with_all = ["project", "uninstall", "list", "check"])]
     setup_install_dir: bool,
     #[arg(short, long)]
     verbose: bool,
@@ -72,6 +74,8 @@ fn main() {
 fn dispatch(args: &Args) -> Result<(), InstallError> {
     if args.setup_install_dir {
         manage::run_setup(args.verbose, args.dry_run, args.test_dir.clone())
+    } else if args.check {
+        manage::run_check(args.verbose, args.test_dir.clone())
     } else if args.list {
         manage::run_list(args.verbose, &args.sort, args.test_dir.clone())
     } else if let Some(ref binary_name) = args.uninstall {
