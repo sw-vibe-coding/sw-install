@@ -16,6 +16,8 @@ COMPONENTS=(
     "sw-install-installer"
     "sw-install-manage"
     "sw-install-list"
+    "sw-install-buildinfo"
+    "sw-install-check"
     "sw-install-cli"
 )
 

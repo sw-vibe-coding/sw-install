@@ -90,6 +90,8 @@ Refactored from single-crate to multi-component structure to meet sw-checklist r
 | sw-install-installer | 4 | Install and uninstall operations |
 | sw-install-manage | 3 | Setup and shell configuration |
 | sw-install-list | 4 | List installed binaries |
+| sw-install-buildinfo | 5 | Read build info from `--version` |
+| sw-install-check | 5 | Check installed binaries for missing updates |
 | sw-install-cli | 5 | CLI binary entry point |
 
 ### Build Instructions

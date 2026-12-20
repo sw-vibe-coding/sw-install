@@ -18,6 +18,8 @@ sw-install/
 |   |---- sw-install-installer/   # Install and uninstall operations
 |   |---- sw-install-manage/      # Setup operations
 |   |---- sw-install-list/        # List installed binaries
+|   |---- sw-install-buildinfo/   # Read build info (repo, commit, time) from --version
+|   |---- sw-install-check/       # Check installed binaries for missing updates
 |   +---- sw-install-cli/         # CLI binary (main entry point)
 |---- scripts/
 |   +---- build.sh                # Builds all components in dependency order
@@ -82,11 +84,50 @@ List installed binaries:
 - `sort.rs` - SortOrder enum and parsing
 - `lib.rs` - Re-exports
 
+#### sw-install-buildinfo (5 modules)
+Read build metadata from installed binaries (no sw-install dependencies):
+- `probe.rs` - Run `<binary> --version` with a timeout, stdin closed
+- `parse.rs` - Parse `Repository:`, `Commit:`, `Timestamp:` lines (key aliases)
+- `time.rs` - Parse build timestamps (RFC 3339, `%z` offsets, naive, epoch)
+- `repo.rs` - RepoId and GitHub URL recognition (https, ssh, .git)
+- `lib.rs` - BuildInfo, read_build_info
+
+#### sw-install-check (5 modules)
+Check installed binaries for missing updates:
+- `check.rs` - Checker: probe binaries, dedupe repos, look up, evaluate (bounded parallelism)
+- `github.rs` - CommitSource trait; GitHubApi via `gh api`, falling back to `curl`
+- `status.rs` - Status enum and the pure update rule (evaluate, classify)
+- `report.rs` - Output and Summary counts
+- `lib.rs` - Re-exports
+
+Update rule (`status::evaluate`), in order:
+1. Installed commit matches the default branch head (prefix match): OK
+2. Build timestamp earlier than the head's committer date: UPDATE
+3. Built later, but from a different commit: SHA-DIFF
+4. Built later, no commit recorded: OK (by date)
+5. Neither commit nor timestamp: UNKNOWN
+
+Design rationale:
+- Build info comes from `--version`, the convention softwarewrighter tools
+  already follow, so nothing extra is recorded at install time and binaries
+  installed by hand are checked too.
+- GitHub is reached through `gh`/`curl` rather than an HTTP crate: auth,
+  proxies and TLS trust stay in tools the user already configured, and
+  private repositories work through `gh auth`. A curl token is passed on
+  stdin, never argv.
+- The committer date is used, not the author date: it is when a change
+  landed on the branch (rebases and merges move it forward).
+- Each repository is fetched once, which matters for workspaces that install
+  several binaries and for the unauthenticated rate limit (60/hour).
+- Every per-binary failure becomes an explained UNKNOWN; only a missing
+  install directory is an error. The exit code is 0 either way.
+- `CommitSource` is a trait so the end-to-end test runs without network.
+
 #### sw-install-cli (5 modules)
 CLI binary entry point:
 - `main.rs` - Entry point, CLI parsing, dispatch
 - `install.rs` - Install command handler
-- `manage.rs` - Setup, list, uninstall command handlers
+- `manage.rs` - Setup, list, check, uninstall command handlers
 - `version.rs` - Version information display
 - `help.txt` - Extended help text
 
@@ -157,6 +198,12 @@ Current status: **45 checks passed, 0 failed, 0 code quality warnings**
 - clap - CLI argument parsing with derive macros
 - toml - Parse Cargo.toml to extract binary name
 - thiserror - Error handling
+- chrono - Parse and display build and commit timestamps (check)
+- serde_json - Parse GitHub API responses (check)
+
+**External tools (check only, optional):**
+- gh - GitHub CLI, preferred for API calls (auth, private repos)
+- curl - Fallback for API calls
 
 **Dev:**
 - tempfile - Temporary directories for tests

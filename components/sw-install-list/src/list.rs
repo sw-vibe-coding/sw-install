@@ -36,8 +36,8 @@ impl<'a> Lister<'a> {
 fn sort_binaries(bins: &mut [(String, SystemTime)], order: SortOrder) {
     match order {
         SortOrder::Name => bins.sort_by(|a, b| a.0.cmp(&b.0)),
-        SortOrder::Oldest => bins.sort_by(|a, b| a.1.cmp(&b.1)),
-        SortOrder::Newest => bins.sort_by(|a, b| b.1.cmp(&a.1)),
+        SortOrder::Oldest => bins.sort_by_key(|b| b.1),
+        SortOrder::Newest => bins.sort_by_key(|b| std::cmp::Reverse(b.1)),
     }
 }
 

@@ -1,0 +1,17 @@
+[package]
+name = "sw-install-check"
+version = "0.1.0"
+edition = "2024"
+authors = ["Michael A Wright"]
+license = "MIT"
+description = "Check installed binaries against their GitHub repositories for missing updates"
+
+[dependencies]
+sw-install-core = { path = "../sw-install-core" }
+sw-install-list = { path = "../sw-install-list" }
+sw-install-buildinfo = { path = "../sw-install-buildinfo" }
+chrono = "0.4"
+serde_json = "1.0"
+
+[dev-dependencies]
+tempfile = "3.0"
