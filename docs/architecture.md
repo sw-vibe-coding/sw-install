@@ -14,6 +14,7 @@ sw-install/
 |---- components/
 |   |---- sw-install-core/        # Core types: config, output, errors, utilities
 |   |---- sw-install-workspace/   # Cargo workspace utilities
+|   |---- sw-install-metadata/    # Binary targets via cargo metadata
 |   |---- sw-install-validation/  # Project validation and binary detection
 |   |---- sw-install-installer/   # Install and uninstall operations
 |   |---- sw-install-manage/      # Setup operations
@@ -57,11 +58,29 @@ Core types shared across all components:
 Cargo workspace utilities:
 - `lib.rs` - find_workspace_binaries, expand_member_paths, extract_binaries_from_member
 
-#### sw-install-validation (4 modules)
+#### sw-install-metadata (3 modules)
+Resolve binary targets with `cargo metadata` (no sw-install dependencies):
+- `run.rs` - Run `cargo metadata --no-deps` from the manifest's directory
+- `parse.rs` - Workspace members' `bin` targets, paths under the active target dir
+- `lib.rs` - BinaryTarget, CargoBins, load
+
+Design rationale:
+- Cargo's own view is authoritative: it includes `src/bin/*.rs`
+  auto-discovery, workspace membership, and the active target directory
+  (`CARGO_TARGET_DIR`, `.cargo/config.toml`), which hand-parsing
+  Cargo.toml cannot know.
+- cargo runs from the project's directory, because Cargo finds
+  `.cargo/config.toml` from its working directory, not from the manifest.
+- `--no-deps` needs no dependency resolution and so no network.
+- Any failure returns `None`, and validation falls back to the Cargo.toml
+  heuristics, so installs still work where cargo is missing.
+
+#### sw-install-validation (5 modules)
 Project validation and binary detection:
+- `metadata.rs` - Validation via sw-install-metadata (preferred path); build dirs for --build
 - `detect.rs` - Project type detection (Simple, Workspace, MultiComponent)
 - `extract.rs` - Binary name extraction from Cargo.toml
-- `source.rs` - Source binary validation and freshness checking
+- `source.rs` - Source binary validation and freshness checking (scans the workspace root)
 - `lib.rs` - Validator struct, ValidationResult
 
 #### sw-install-installer (4 modules)

@@ -43,10 +43,19 @@ impl<'a> Validator<'a> {
         Self { config, output }
     }
 
-    pub fn detect_build_dir(&self) -> Result<PathBuf> {
+    /// Directories to run `cargo build` in: every workspace that
+    /// validation will install binaries from, else the heuristic build dir.
+    pub fn detect_build_dirs(&self) -> Result<Vec<PathBuf>> {
         self.validate_path()?;
+        let dirs: Vec<PathBuf> = metadata::load_all(self)
+            .into_iter()
+            .map(|bins| bins.workspace_root)
+            .collect();
+        if !dirs.is_empty() {
+            return Ok(dirs);
+        }
         let project_type = detect::detect_project_type(self)?;
-        Ok(project_type.build_dir(&self.config.project_path))
+        Ok(vec![project_type.build_dir(&self.config.project_path)])
     }
 
     pub fn validate(&self) -> Result<ValidationResult> {

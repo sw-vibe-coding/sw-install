@@ -2,25 +2,26 @@
 
 ## sw-install
 
-**Last Updated**: 2026-12-20
+**Last Updated**: 2026-12-22
 **Version**: 0.1.0
-**Status**: Metadata-Based Binary Resolution (branch: bin-selection)
+**Status**: Metadata-Based Binary Resolution
 
 ### Overview
 Binary installer for softwarewrighter CLI projects. Installs Rust binaries to ~/.local/softwarewrighter/bin.
 
 ### Current Phase
-**Phase 9: Metadata-Based Binary Resolution - IN PROGRESS (bin-selection branch)**
+**Phase 9: Metadata-Based Binary Resolution - COMPLETE**
 
 ### Architecture
 
-Multi-component structure with 9 independent crates:
+Multi-component structure with 10 independent crates:
 
 ```
 components/
 |---- sw-install-core/        # Config, output, errors, format
 |---- sw-install-workspace/   # Workspace utilities
-|---- sw-install-validation/  # Project validation (incl. metadata.rs)
+|---- sw-install-metadata/    # Binary targets via cargo metadata
+|---- sw-install-validation/  # Project validation
 |---- sw-install-installer/   # Install/uninstall
 |---- sw-install-manage/      # Setup operations
 |---- sw-install-list/        # List binaries
@@ -76,22 +77,18 @@ The only warning is "Binary Freshness" (expected - binary newer than installed).
 - [x] Milestone 6: List and Setup commands
 - [x] Milestone 7: Multi-Component Support
 - [x] Milestone 8: sw-standards Refactoring
-- [x] Milestone 8.5: --check update verification, --build support (main)
+- [x] Milestone 8.5: --check update verification, --build support
+- [x] Milestone 9: Metadata-based binary resolution
 
 ### Recent Changes
 
-- 2026-12-20 (bin-selection branch): Rebased onto main after --bin and
-  multi-binary install landed upstream; retained the unique metadata-based
-  resolution as the preferred validation path with Cargo.toml heuristics
-  as fallback
-- 2026-12-20 (bin-selection branch): validation resolves binaries via
-  cargo metadata (workspace membership, bin target kinds, active target
-  directory), handling custom target directories and src/bin
-  auto-discovery; --bin filtering and errors are shared with the
-  heuristic path
-- 2026-12-20 (bin-selection branch): Verified by dogfooding - sw-install
-  reinstalled itself from this repo through the metadata path
-  (2 new unit tests, all 9 CLI validator tests pass)
+- 2026-12-22: Binary resolution via cargo metadata (new component
+  sw-install-metadata), with Cargo.toml heuristics as fallback. Finds
+  src/bin/*.rs binaries and honors CARGO_TARGET_DIR and the project's
+  .cargo/config.toml target-dir. Freshness scans the whole workspace, so
+  an edited library crate marks dependent binaries outdated. --build
+  builds every workspace (component) that has binaries.
+- 2026-12-20: --check reports installed binaries that need an update
 - 2025-12-04: Refactored to multi-component structure (7 components)
 - 2025-12-04: All sw-checklist code quality warnings resolved
 - 2025-12-04: Created scripts/build.sh for multi-component builds
@@ -125,8 +122,8 @@ tempfile = "3.0"
 serial_test = "3.0"
 ```
 
-Note: sw-install-validation additionally depends on serde_json (1.0) for
-cargo metadata parsing; see components/*/Cargo.toml for full details.
+Note: sw-install-metadata depends on serde_json (1.0) to parse cargo
+metadata; see components/*/Cargo.toml for full details.
 
 ### Known Issues
 
@@ -141,4 +138,3 @@ None
 Project complete. Future enhancements:
 1. Cross-platform testing
 2. Binary checksum verification
-3. Merge bin-selection branch (metadata-based resolution) into main

@@ -10,8 +10,9 @@ pub fn run(config: InstallConfig) -> Result<(), InstallError> {
     let output = NormalOutput::new(config.verbose, config.dry_run);
     let validator = Validator::new(&config, &output);
     if config.build {
-        let build_dir = validator.detect_build_dir()?;
-        run_cargo_build(&build_dir, &config, &output)?;
+        for build_dir in validator.detect_build_dirs()? {
+            run_cargo_build(&build_dir, &config, &output)?;
+        }
     }
     let result = validator.validate()?;
     validate_rename(&config, result.binaries.len())?;

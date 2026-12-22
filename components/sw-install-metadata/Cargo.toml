@@ -1,0 +1,13 @@
+[package]
+name = "sw-install-metadata"
+version = "0.1.0"
+edition = "2024"
+authors = ["Michael A Wright"]
+license = "MIT"
+description = "Resolve a project's binary targets with cargo metadata"
+
+[dependencies]
+serde_json = "1.0"
+
+[dev-dependencies]
+tempfile = "3.0"

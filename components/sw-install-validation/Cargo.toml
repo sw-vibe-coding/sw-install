@@ -9,7 +9,7 @@ description = "Project validation for sw-install"
 [dependencies]
 sw-install-core = { path = "../sw-install-core" }
 sw-install-workspace = { path = "../sw-install-workspace" }
-serde_json = "1.0"
+sw-install-metadata = { path = "../sw-install-metadata" }
 toml = "0.8"
 
 [dev-dependencies]

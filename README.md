@@ -179,6 +179,7 @@ sw-install/
 |---- components/
 |   |---- sw-install-core/        # Config, output, errors, utilities
 |   |---- sw-install-workspace/   # Cargo workspace utilities
+|   |---- sw-install-metadata/    # Binary targets via cargo metadata
 |   |---- sw-install-validation/  # Project validation
 |   |---- sw-install-installer/   # Install/uninstall operations
 |   |---- sw-install-manage/      # Setup operations
