@@ -86,9 +86,12 @@ WORKSPACE SUPPORT:
   2. Workspace project: Cargo.toml with [workspace] and members
   3. Multi-component project: No root Cargo.toml, components/<name>/Cargo.toml
 
-  For workspaces with multiple binary crates, all binaries are installed by
-  default. Use --bin to select specific binaries. Use --rename with a single
-  binary (either a single-binary project or --bin selecting one).
+  sw-install resolves binary targets with Cargo metadata when available,
+  using the active workspace target directory for source binaries. For
+  workspaces with multiple binary crates, all binaries are installed by
+  default. Use --bin one or more times to select specific binaries. Use
+  --rename only with a single binary. When Cargo metadata is unavailable,
+  Cargo.toml heuristics are used as a fallback.
 
 BUILD SUPPORT:
   Use --build (-b) to run 'cargo build' before installing. Combines with
@@ -117,9 +120,10 @@ AI CODING AGENT INSTRUCTIONS:
 
   1. INSTALLATION WORKFLOW:
      - Run: sw-install -p /path/to/project
+     - For selected binaries: sw-install -p /path/to/project --bin binary-name
+     - For several binaries: sw-install -p /path/to/project --bin one --bin two
      - For debug builds: sw-install -p /path/to/project --type debug
      - For renamed binaries: sw-install -p /path/to/project -r new-name
-     - For specific binaries: sw-install -p /path/to/project --bin name
      - Build and install: sw-install -p /path/to/project --build
      - Preview first: sw-install -p /path/to/project --dry-run -v
 

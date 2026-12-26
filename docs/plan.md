@@ -86,7 +86,8 @@ Refactored from single-crate to multi-component structure to meet sw-checklist r
 |-----------|---------|---------|
 | sw-install-core | 4 | Config, output, errors, format utilities |
 | sw-install-workspace | 1 | Cargo workspace binary discovery |
-| sw-install-validation | 4 | Project type detection, validation |
+| sw-install-metadata | 3 | Binary targets via cargo metadata |
+| sw-install-validation | 5 | Project type detection, validation |
 | sw-install-installer | 4 | Install and uninstall operations |
 | sw-install-manage | 3 | Setup and shell configuration |
 | sw-install-list | 4 | List installed binaries |

@@ -32,6 +32,6 @@ pub fn write_path_config(cfg: &Path, dir: &Path, dry_run: bool, out: &NormalOutp
         return Ok(cfg.to_path_buf());
     }
     let sep = if content.is_empty() || content.ends_with('\n') { "" } else { "\n" };
-    fs::write(cfg, format!("{}{}\n# Added by sw-install\n{}\n", content, sep, path_line))?;
+    fs::write(cfg, format!("{content}{sep}\n# Added by sw-install\n{path_line}\n"))?;
     Ok(cfg.to_path_buf())
 }

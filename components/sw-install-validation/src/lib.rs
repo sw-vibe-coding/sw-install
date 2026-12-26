@@ -5,6 +5,7 @@
 
 mod detect;
 mod extract;
+mod metadata;
 mod source;
 
 use std::path::PathBuf;
@@ -42,15 +43,28 @@ impl<'a> Validator<'a> {
         Self { config, output }
     }
 
-    pub fn detect_build_dir(&self) -> Result<PathBuf> {
+    /// Directories to run `cargo build` in: every workspace that
+    /// validation will install binaries from, else the heuristic build dir.
+    pub fn detect_build_dirs(&self) -> Result<Vec<PathBuf>> {
         self.validate_path()?;
+        let dirs: Vec<PathBuf> = metadata::load_all(self)
+            .into_iter()
+            .map(|bins| bins.workspace_root)
+            .collect();
+        if !dirs.is_empty() {
+            return Ok(dirs);
+        }
         let project_type = detect::detect_project_type(self)?;
-        Ok(project_type.build_dir(&self.config.project_path))
+        Ok(vec![project_type.build_dir(&self.config.project_path)])
     }
 
     pub fn validate(&self) -> Result<ValidationResult> {
         self.output.info("[1/4] Validating project path...");
         self.validate_path()?;
+        if let Some(result) = metadata::validate_from_metadata(self)? {
+            self.output.success("Validation complete");
+            return Ok(result);
+        }
         self.output.info("[2/4] Detecting project structure...");
         let project_type = detect::detect_project_type(self)?;
         let build_dir = project_type.build_dir(&self.config.project_path);
@@ -68,7 +82,7 @@ impl<'a> Validator<'a> {
         })
     }
 
-    fn apply_bin_filter(&self, names: Vec<String>) -> Result<Vec<String>> {
+    pub(crate) fn apply_bin_filter(&self, names: Vec<String>) -> Result<Vec<String>> {
         if self.config.bin_filter.is_empty() {
             return Ok(names);
         }

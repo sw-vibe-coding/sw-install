@@ -17,6 +17,10 @@ cd "$REPO_ROOT/components/sw-install-workspace"
 echo "Building sw-install-workspace..."
 cargo build --release
 
+cd "$REPO_ROOT/components/sw-install-metadata"
+echo "Building sw-install-metadata..."
+cargo build --release
+
 cd "$REPO_ROOT/components/sw-install-validation"
 echo "Building sw-install-validation..."
 cargo build --release
